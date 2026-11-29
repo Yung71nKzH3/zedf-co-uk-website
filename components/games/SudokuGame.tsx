@@ -98,8 +98,48 @@ export function SudokuGame() {
   useEffect(() => {
     setHighScore(getHighScore('sudoku'));
     setMuted(getIsMuted());
+    try {
+      const saved = localStorage.getItem('sudoku-state');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed && parsed.difficulty && Array.isArray(parsed.board) && !parsed.gameWon) {
+          const sample = SAMPLE_BOARDS[parsed.difficulty as Difficulty];
+          if (sample) {
+            setDifficulty(parsed.difficulty);
+            setInitialBoard(sample.initial.map(row => [...row]));
+            setBoard(parsed.board);
+            setMistakes(parsed.mistakes || 0);
+            setTimer(parsed.timer || 0);
+            setGameWon(false);
+            setIsPlaying(true);
+            return;
+          }
+        }
+      }
+    } catch {
+      // ignore storage errors
+    }
     initGame('EASY');
   }, []);
+
+  useEffect(() => {
+    if (!isPlaying || board.length === 0) return;
+    try {
+      if (gameWon) {
+        localStorage.removeItem('sudoku-state');
+      } else {
+        localStorage.setItem('sudoku-state', JSON.stringify({
+          difficulty,
+          board,
+          mistakes,
+          timer,
+          gameWon,
+        }));
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, [difficulty, board, mistakes, timer, gameWon, isPlaying]);
 
   useEffect(() => {
     let interval: NodeJS.Timeout | null = null;
@@ -250,6 +290,7 @@ export function SudokuGame() {
                 <button
                   key={`${r}-${c}`}
                   onClick={() => handleCellClick(r, c)}
+                  aria-label={`Row ${r + 1}, Column ${c + 1}, ${val > 0 ? `value ${val}${isInitial ? ' (fixed)' : ''}` : 'empty'}`}
                   className={`flex items-center justify-center font-bold text-sm sm:text-base font-mono transition-all border-0 ${isSelected
                     ? 'bg-cyan-500 text-slate-950 font-extrabold shadow-[0_0_10px_#06b6d4]'
                     : isWrong

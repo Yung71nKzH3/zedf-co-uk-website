@@ -218,28 +218,29 @@ export default function CharacteristicaPage() {
 
       {/* Top Navigation Bar with Direct Return to Personal Space */}
       <header className="sticky top-0 z-30 border-b border-[#e5b869]/20 backdrop-blur-md bg-[#0f131d]/90">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 min-h-16 py-2 flex items-center justify-between gap-2 sm:gap-3">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <Link
               href="/project-space"
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-white/70 hover:text-white hover:bg-white/10 text-xs font-mono transition-all"
+              className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-white/70 hover:text-white hover:bg-white/10 text-xs font-mono transition-all shrink-0"
               title="Return to Personal Space (The Nebula)"
+              aria-label="Return to Personal Space"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Personal Space</span>
+              <span className="hidden sm:inline">Personal Space</span>
             </Link>
 
             <div
-              className="flex items-center gap-2.5 cursor-pointer"
+              className="flex items-center gap-2 sm:gap-2.5 cursor-pointer min-w-0"
               onClick={() => {
                 if (isCompleted) setIsCompleted(false);
               }}
             >
-              <div className="w-8 h-8 rounded-lg flex items-center justify-center border border-[#e5b869]/40 bg-[#161b29]">
+              <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg flex items-center justify-center border border-[#e5b869]/40 bg-[#161b29] shrink-0">
                 <Compass className="w-4 h-4 text-[#e5b869]" />
               </div>
-              <div>
-                <span className="font-serif-philo text-lg sm:text-xl font-bold tracking-tight block leading-none text-[#f4f0e8]">
+              <div className="min-w-0">
+                <span className="font-serif-philo text-sm sm:text-xl font-bold tracking-tight block leading-tight text-[#f4f0e8] truncate">
                   Characteristica Universalis
                 </span>
                 <span className="font-mono-code text-[10px] uppercase tracking-widest opacity-60 hidden sm:block text-[#e5b869]">
@@ -249,16 +250,16 @@ export default function CharacteristicaPage() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button
               type="button"
               onClick={() => {
                 playAstrolabeTick();
                 setIsTelemetryOpen(true);
               }}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-mono-code border border-[#e5b869]/20 bg-[#161b29] hover:border-[#e5b869]/50 transition-all cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-mono-code border border-[#e5b869]/20 bg-[#161b29] hover:border-[#e5b869]/50 transition-all cursor-pointer whitespace-nowrap"
             >
-              <Layers className="w-3.5 h-3.5 text-[#e5b869]" />
+              <Layers className="w-3.5 h-3.5 text-[#e5b869] shrink-0" />
               <span>45-Coord Matrix</span>
             </button>
 

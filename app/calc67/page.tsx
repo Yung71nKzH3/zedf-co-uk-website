@@ -102,6 +102,7 @@ export default function Calc67Page() {
       setUserDisplayName(cachedTag);
 
       const localSolveRaw = localStorage.getItem(`calc67-daily-${todayKey}`);
+      let restoredInProgress = false;
       if (localSolveRaw) {
         try {
           const localSolve = JSON.parse(localSolveRaw);
@@ -109,6 +110,11 @@ export default function Calc67Page() {
             setHasSolvedToday(true);
             setHistory(localSolve.history || []);
             setCurrentResult(Number(localSolve.result) || TARGET_NUMBER);
+            restoredInProgress = true;
+          } else if (localSolve && Array.isArray(localSolve.history) && localSolve.history.length > 0) {
+            setHistory(localSolve.history);
+            setCurrentResult(Number(localSolve.result));
+            restoredInProgress = true;
           }
         } catch (e) {}
       }
@@ -136,7 +142,7 @@ export default function Calc67Page() {
       }
 
       setDailyStartingNumber(startingNum);
-      if (!localSolveRaw) {
+      if (!restoredInProgress) {
         setCurrentResult(startingNum);
       }
       setLoading(false);
@@ -283,6 +289,12 @@ export default function Calc67Page() {
 
       setShowLeaderboardModal(true);
     } else {
+      localStorage.setItem(`calc67-daily-${todayKey}`, JSON.stringify({
+        date: todayKey,
+        solved: false,
+        result: nextResult,
+        history: newHistory,
+      }));
       setMessage(`Step ${newHistory.length} applied. Current: ${formatNum(nextResult)}`);
     }
   };
@@ -431,7 +443,7 @@ export default function Calc67Page() {
                 {/* Operations Column */}
                 <div className="col-span-4 grid grid-cols-4 gap-3 bg-white/5 p-2 rounded-2xl border border-white/5">
                   <button onClick={() => handleInput('AC')} className="p-4 bg-red-500/10 hover:bg-red-500/20 text-red-400 rounded-xl font-bold transition-all active:scale-90">AC</button>
-                  <button onClick={() => handleInput('DEL')} className="p-4 bg-white/5 hover:bg-white/10 text-white/60 rounded-xl flex items-center justify-center transition-all active:scale-90"><Delete className="w-5 h-5"/></button>
+                  <button onClick={() => handleInput('DEL')} aria-label="Backspace" title="Backspace" className="p-4 bg-white/5 hover:bg-white/10 text-white/60 rounded-xl flex items-center justify-center transition-all active:scale-90"><Delete className="w-5 h-5"/></button>
                   <button onClick={() => handleInput('+')} className={`p-4 rounded-xl font-bold text-xl transition-all active:scale-95 ${currentOperator === '+' ? 'bg-cyan-500 text-black' : 'bg-white/5 hover:bg-white/10'}`}>+</button>
                   <button onClick={() => handleInput('*')} className={`p-4 rounded-xl font-bold text-xl transition-all active:scale-95 ${currentOperator === '*' ? 'bg-cyan-500 text-black' : 'bg-white/5 hover:bg-white/10'}`}>×</button>
                 </div>
@@ -782,12 +794,14 @@ export default function Calc67Page() {
                >
                   <div className="space-y-2">
                     <p className="text-xs font-bold text-white/30 uppercase tracking-widest">Identify Yourself</p>
+                    <p className="text-xs text-white/50">2-letter tag for the daily leaderboard (stored locally in your browser).</p>
                     <div className="flex justify-center gap-2">
                         {Array.from({ length: 2 }).map((_, i) => (
                           <input 
                             key={i}
                             type="text"
                             maxLength={1}
+                            aria-label={`Tag letter ${i + 1}`}
                             autoFocus={i === 0 && !userDisplayName[i]}
                             value={userDisplayName[i] || ''}
                             onChange={(e) => {

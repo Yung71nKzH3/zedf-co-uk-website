@@ -65,7 +65,7 @@ export default function UniDash() {
           
           <div className="mt-4 flex items-center justify-center gap-4 flex-wrap">
             <Link href="/" className="text-sm text-cyan-400 hover:text-cyan-300 hover:underline transition-colors">
-              ← Return to Dashboard
+              ← Return to Home
             </Link>
             <InstallPwaButton appName="Uni Dashboard" className="text-xs py-1.5 px-3" />
           </div>

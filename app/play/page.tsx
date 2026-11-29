@@ -275,7 +275,7 @@ export default function PlayPage() {
         {/* Filter Controls */}
         <div className="w-full flex flex-col md:flex-row items-center justify-between gap-4 mb-8">
           {/* Category Tabs */}
-          <div className="flex items-center gap-2 overflow-x-auto max-w-full pb-2 md:pb-0 scrollbar-none">
+          <div className="flex flex-wrap items-center justify-center md:justify-start gap-2 max-w-full">
             {categories.map(cat => (
               <button
                 key={cat}

@@ -130,6 +130,7 @@ export default function Home() {
 
       {/* Main Hero Screen - Full Viewport Height */}
       <main id="main-content" className="relative z-20 flex flex-col items-center justify-start md:justify-center min-h-screen pt-[300px] md:pt-0">
+        <h1 className="sr-only">w1ll0w — ZEDF</h1>
         
         {/* Title Bio */}
         <div className="absolute top-[250px] md:top-[calc(50%-200px)] left-1/2 -translate-x-1/2 w-[90%] md:w-[650px] text-center z-50">

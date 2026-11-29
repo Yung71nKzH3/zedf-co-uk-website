@@ -344,8 +344,8 @@ export default function DirectoryPage() {
                   type="text"
                   value={filter}
                   onChange={e => setFilter(e.target.value)}
-                  placeholder="Smart search (try 'games', 'tools', 'uni', 'puzzle', or '/' to focus)..."
-                  className="w-full pl-10 pr-24 py-2.5 rounded-xl bg-[#080d16] border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/40 transition-all font-mono"
+                  placeholder="Search routes (e.g. 'games', 'uni', '/')..."
+                  className="w-full pl-10 pr-16 py-2.5 rounded-xl bg-[#080d16] border border-slate-700 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/40 transition-all font-mono"
                   aria-describedby="search-count"
                 />
                 {filter && (
@@ -531,6 +531,7 @@ export default function DirectoryPage() {
                                   href={node.path}
                                   target="_blank"
                                   rel="noopener noreferrer"
+                                  aria-label={`Visit ${node.title} (opens in a new tab)`}
                                   className="px-2.5 py-1 rounded bg-cyan-950 hover:bg-cyan-900 border border-cyan-800 text-cyan-300 text-xs font-semibold flex items-center gap-1 transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-cyan-400"
                                 >
                                   <span>Visit</span>
@@ -539,6 +540,7 @@ export default function DirectoryPage() {
                               ) : (
                                 <Link
                                   href={node.path}
+                                  aria-label={`Open ${node.title}`}
                                   className="px-2.5 py-1 rounded bg-cyan-950 hover:bg-cyan-900 border border-cyan-800 text-cyan-300 text-xs font-semibold flex items-center gap-1 transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-cyan-400"
                                 >
                                   <span>Open</span>

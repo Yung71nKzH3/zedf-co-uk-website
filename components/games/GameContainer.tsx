@@ -57,6 +57,7 @@ export function GameContainer({ gameKey }: { gameKey: string }) {
 
   return (
     <main className="min-h-screen bg-[#0c1422] text-slate-100 p-4 md:p-8 relative overflow-x-hidden">
+      <h1 className="sr-only">{gameKey} — ZEDF Arcade</h1>
       {/* Top Header */}
       <div className="max-w-4xl mx-auto flex items-center justify-between py-4 mb-6">
         <Link

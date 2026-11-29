@@ -164,7 +164,7 @@ export const SITE_TREE: SiteWing[] = [
           { id: 'leetcode', href: 'https://leetcode.com/u/yung71nkzh3/', icon: Code, title: 'LeetCode', desc: 'grind', external: true, badge: 'DSA' },
           { id: 'monkeytype', href: 'https://monkeytype.com/profile/w1LL0w', icon: Laptop, title: 'MonkeyType', desc: 'yurr', external: true, badge: 'WPM' },
           { id: 'keybr', href: 'https://www.keybr.com/profile/b57ds5l', icon: Keyboard, title: 'Keybr', desc: 'type', external: true },
-          { id: 'atkjink', href: 'https://atkjink.github.io/', icon: Github, title: 'Atkjink', desc: 'bruther', external: true },
+          { id: 'atkjink', href: 'https://atkjink.github.io/', icon: Globe, title: 'Atkjink', desc: 'bruther', external: true },
         ],
       },
       {

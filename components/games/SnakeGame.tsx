@@ -183,7 +183,7 @@ export function SnakeGame() {
     return () => {
       if (gameLoopRef.current) clearTimeout(gameLoopRef.current);
     };
-  }, [isPlaying, isPaused, gameOver, food, score, spawnFood]);
+  }, [isPlaying, isPaused, gameOver, snake, food, score, spawnFood]);
 
   // Render Canvas
   useEffect(() => {

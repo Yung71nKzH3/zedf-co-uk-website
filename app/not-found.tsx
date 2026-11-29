@@ -52,7 +52,7 @@ export default function NotFound() {
 
         <p className="mt-3 text-sm md:text-base text-slate-400 leading-relaxed">
           The link you followed may be broken, or the page may have been moved or removed. 
-          Hover around above to assemble the particles, or head back to safety!
+          Hover or touch above to assemble the particles, or head back to safety!
         </p>
 
         {/* Navigation Action Buttons */}

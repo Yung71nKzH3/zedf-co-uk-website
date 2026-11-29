@@ -343,10 +343,10 @@ export function Target24Game() {
   }, [tokens]);
 
   return (
-    <div className="w-full max-w-xl mx-auto bg-[#111927] border border-slate-800 rounded-3xl p-6 shadow-2xl flex flex-col gap-6 text-slate-100">
+    <div className="w-full max-w-xl mx-auto bg-[#111927] border border-slate-800 rounded-3xl p-4 sm:p-6 shadow-2xl flex flex-col gap-6 text-slate-100">
       {/* Header bar */}
-      <div className="flex items-center justify-between border-b border-slate-800/80 pb-4">
-        <div>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800/80 pb-4">
+        <div className="min-w-0">
           <div className="flex items-center gap-2">
             <span className="text-2xl">🎯</span>
             <h2 className="text-xl font-black font-display tracking-tight text-cyan-400">TARGET 24</h2>
@@ -354,14 +354,14 @@ export function Target24Game() {
           <p className="text-xs text-slate-400 mt-0.5">Combine all 4 numbers to make 24</p>
         </div>
 
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs">
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          <div className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs">
             <Flame className="w-3.5 h-3.5 text-amber-400" />
             <span className="text-slate-400">Streak:</span>
             <span className="font-mono font-bold text-amber-300">{streak}</span>
           </div>
 
-          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs">
+          <div className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs">
             <Trophy className="w-3.5 h-3.5 text-cyan-400" />
             <span className="text-slate-400">Best:</span>
             <span className="font-mono font-bold text-cyan-300">{highScore}</span>
@@ -369,6 +369,7 @@ export function Target24Game() {
 
           <button
             onClick={() => setMuted(toggleSound())}
+            aria-label={muted ? 'Unmute Sound' : 'Mute Sound'}
             className="p-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-400 hover:text-slate-200 transition-colors"
             title={muted ? 'Unmute' : 'Mute'}
           >

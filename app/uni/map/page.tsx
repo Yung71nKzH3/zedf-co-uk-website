@@ -99,7 +99,7 @@ export default function UniMapPage() {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search by building name, acronym (e.g. SCIAMA, ELD, ANG), department, or keyword..."
+              placeholder="Search building, code (SCIAMA, ELD), or dept..."
               className="w-full pl-12 pr-10 py-3.5 bg-[#172033] border-2 border-cyan-500/30 focus:border-cyan-400 rounded-2xl text-slate-100 placeholder-slate-400 text-xs sm:text-sm outline-none transition-all shadow-[0_0_20px_rgba(6,182,212,0.1)] focus:shadow-[0_0_25px_rgba(6,182,212,0.25)]"
             />
             {searchQuery && (
@@ -150,7 +150,7 @@ export default function UniMapPage() {
                   }}
                   className="px-2.5 py-1 rounded-lg bg-[#172033] hover:bg-cyan-500/20 text-cyan-400 border border-cyan-500/20 hover:border-cyan-400 transition-all font-medium whitespace-nowrap"
                 >
-                  {b.name} ({b.shortCode})
+                  {b.name.includes(`(${b.shortCode})`) ? b.name : `${b.name} (${b.shortCode})`}
                 </button>
               );
             })}
