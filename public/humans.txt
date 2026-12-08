@@ -1,0 +1,15 @@
+/* TEAM */
+Creator: w1ll0w
+Site: https://www.zedf.co.uk
+AI Co-Pilot: Google Gemini (Antigravity)
+
+/* SITE */
+Stack: Next.js App Router + Vinext + Cloudflare Workers + D1 + Durable Objects
+Easter Eggs:
+  - Try the Konami Code (Up Up Down Down Left Right Left Right B A) on any page
+  - Click the bottom-right Gemini watermark a few times
+  - Open DevTools Console and run window.__ZEDF__.lore()
+  - Inspect the X-Gaben-Status response header
+
+/* LORE */
+2026-12-08: Defeated the hidden CSP rule in public/_headers and edge-cached 0s on /api/gaben/stats.

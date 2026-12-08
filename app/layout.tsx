@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Inter, Space_Grotesk } from 'next/font/google';
 import './globals.css';
 import { ServiceWorkerRegister } from '@/components/ServiceWorkerRegister';
+import { GeminiWatermark } from '@/components/GeminiWatermark';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -84,6 +85,7 @@ export default function RootLayout({
         </a>
         <ServiceWorkerRegister />
         {children}
+        <GeminiWatermark />
       </body>
     </html>
   );

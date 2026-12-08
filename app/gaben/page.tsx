@@ -356,7 +356,7 @@ export default function GabenPage() {
 
     const fetchGlobalStats = async () => {
       try {
-        const res = await fetch('/api/gaben/stats');
+        const res = await fetch('/api/gaben/stats', { cache: 'no-store' });
         if (res.ok) {
           const data = (await res.json()) as any;
           if (isSubscribed) {
@@ -364,7 +364,7 @@ export default function GabenPage() {
               setGlobalSeconds(prev => Math.max(prev, data.totalSeconds));
             }
             if (typeof data.walletsSacrificed === 'number') {
-              setWalletsSacrificed(data.walletsSacrificed);
+              setWalletsSacrificed(prev => Math.max(prev, data.walletsSacrificed));
             }
           }
         }
@@ -402,7 +402,57 @@ export default function GabenPage() {
     };
   }, []);
 
-  // 5. Heartbeat: Praise Time Accumulation
+  // 5. Heartbeat: Praise Time Accumulation & Reliable Flush
+  const syncSecondsToDatabase = useCallback(async (delta: number) => {
+    if (delta <= 0) return;
+    try {
+      setIsSyncing(true);
+      const res = await fetch('/api/gaben/stats', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        cache: 'no-store',
+        body: JSON.stringify({ addSeconds: delta }),
+      });
+      if (res.ok) {
+        const data = (await res.json()) as any;
+        if (typeof data.totalSeconds === 'number') {
+          setGlobalSeconds(prev => Math.max(prev, data.totalSeconds));
+        }
+        if (typeof data.walletsSacrificed === 'number') {
+          setWalletsSacrificed(prev => Math.max(prev, data.walletsSacrificed));
+        }
+      } else {
+        accumulatedUnsavedSeconds.current += delta;
+      }
+    } catch {
+      accumulatedUnsavedSeconds.current += delta;
+    } finally {
+      setIsSyncing(false);
+    }
+  }, []);
+
+  const flushUnsavedSeconds = useCallback(() => {
+    const delta = accumulatedUnsavedSeconds.current;
+    if (delta <= 0) return;
+    accumulatedUnsavedSeconds.current = 0;
+
+    const payload = JSON.stringify({ addSeconds: delta });
+    if (typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
+      const sent = navigator.sendBeacon(
+        '/api/gaben/stats',
+        new Blob([payload], { type: 'application/json' })
+      );
+      if (sent) return;
+    }
+
+    fetch('/api/gaben/stats', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      keepalive: true,
+      body: payload,
+    }).catch(() => {});
+  }, []);
+
   useEffect(() => {
     if (!hasStarted) return;
 
@@ -418,39 +468,29 @@ export default function GabenPage() {
       setGlobalSeconds(g => g + 1);
       accumulatedUnsavedSeconds.current += 1;
 
-      if (accumulatedUnsavedSeconds.current >= 15) {
+      if (accumulatedUnsavedSeconds.current >= 5) {
         const delta = accumulatedUnsavedSeconds.current;
         accumulatedUnsavedSeconds.current = 0;
         syncSecondsToDatabase(delta);
       }
     }, 1000);
 
-    return () => clearInterval(interval);
-  }, [hasStarted]);
-
-  const syncSecondsToDatabase = async (delta: number) => {
-    try {
-      setIsSyncing(true);
-      const res = await fetch('/api/gaben/stats', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ addSeconds: delta }),
-      });
-      if (res.ok) {
-        const data = (await res.json()) as any;
-        if (typeof data.totalSeconds === 'number') {
-          setGlobalSeconds(prev => Math.max(prev, data.totalSeconds));
-        }
-        if (typeof data.walletsSacrificed === 'number') {
-          setWalletsSacrificed(data.walletsSacrificed);
-        }
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'hidden') {
+        flushUnsavedSeconds();
       }
-    } catch {
-      // Graceful offline fallback
-    } finally {
-      setIsSyncing(false);
-    }
-  };
+    };
+
+    window.addEventListener('pagehide', flushUnsavedSeconds);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
+    return () => {
+      clearInterval(interval);
+      window.removeEventListener('pagehide', flushUnsavedSeconds);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      flushUnsavedSeconds();
+    };
+  }, [hasStarted, syncSecondsToDatabase, flushUnsavedSeconds]);
 
   // 6. Mouse & Touch handlers
   const handleMouseMove = (e: React.MouseEvent) => {
@@ -559,7 +599,7 @@ export default function GabenPage() {
       .then(r => r.json() as Promise<any>)
       .then(data => {
         if (typeof data?.walletsSacrificed === 'number') {
-          setWalletsSacrificed(data.walletsSacrificed);
+          setWalletsSacrificed(prev => Math.max(prev, data.walletsSacrificed));
         }
       })
       .catch(() => {});
@@ -573,6 +613,12 @@ export default function GabenPage() {
     getSoundSystem().init();
     getSoundSystem().playSacrificeChime();
 
+    console.info(
+      '%c✨ GABEN.TV %c CSP boss defeated (public/_headers), D1 cache-busted, miracle loop online.',
+      'background:#a4d007;color:#000;font-weight:900;padding:2px 6px;border-radius:4px',
+      'color:#66c0f4'
+    );
+
     setHasStarted(true);
     setIsMuted(false);
     getSoundSystem().setSfxMuted(false);
@@ -581,7 +627,16 @@ export default function GabenPage() {
 
   const toggleMute = (e: React.MouseEvent) => {
     e.stopPropagation();
-    setIsMuted(!isMuted);
+    const nextMuted = !isMuted;
+    setIsMuted(nextMuted);
+    if (iframeRef.current?.contentWindow) {
+      try {
+        iframeRef.current.contentWindow.postMessage(
+          JSON.stringify({ event: 'command', func: nextMuted ? 'mute' : 'unMute', args: [] }),
+          '*'
+        );
+      } catch {}
+    }
   };
 
   const toggleSfx = (e: React.MouseEvent) => {
@@ -634,7 +689,7 @@ export default function GabenPage() {
           <iframe
             ref={iframeRef}
             className="w-[125vw] h-[125vh] min-w-full min-h-full pointer-events-none"
-            src={`https://www.youtube-nocookie.com/embed/${HARDCODED_YOUTUBE_ID}?autoplay=1&mute=${isMuted ? 1 : 0}&loop=1&playlist=${HARDCODED_YOUTUBE_ID}&controls=0&showinfo=0&rel=0&iv_load_policy=3&disablekb=1&enablejsapi=1&cc_load_policy=0&cc_lang_pref=off&hl=en`}
+            src={`https://www.youtube-nocookie.com/embed/${HARDCODED_YOUTUBE_ID}?autoplay=1&mute=0&loop=1&playlist=${HARDCODED_YOUTUBE_ID}&controls=0&showinfo=0&rel=0&iv_load_policy=3&disablekb=1&enablejsapi=1&cc_load_policy=0&cc_lang_pref=off&hl=en`}
             allow="autoplay; encrypted-media"
             title="Gaben Miracle Loop"
             onLoad={disableCaptions}

@@ -3,30 +3,59 @@ import { getD1 } from '@/lib/d1';
 
 export const dynamic = 'force-dynamic';
 
+// Because caching "totalSeconds: 0" at the edge was a cruel prank on humanity
+const NO_CACHE_HEADERS = {
+  'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0',
+};
+
+async function ensureGabenStatsTable(db: NonNullable<Awaited<ReturnType<typeof getD1>>>) {
+  await db
+    .prepare(
+      `CREATE TABLE IF NOT EXISTS gaben_global_stats (
+        id TEXT PRIMARY KEY,
+        total_seconds INTEGER DEFAULT 0,
+        wallets_sacrificed INTEGER DEFAULT 0,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      )`
+    )
+    .run();
+  await db
+    .prepare("INSERT OR IGNORE INTO gaben_global_stats (id, total_seconds, wallets_sacrificed) VALUES ('global', 0, 0)")
+    .run();
+}
+
 export async function GET() {
   try {
     const db = await getD1();
     if (!db) {
-      return NextResponse.json({
-        totalSeconds: 0,
-        walletsSacrificed: 0,
-        source: 'local-fallback'
-      });
+      return NextResponse.json(
+        {
+          totalSeconds: 0,
+          walletsSacrificed: 0,
+          source: 'local-fallback',
+        },
+        { headers: NO_CACHE_HEADERS }
+      );
     }
+
+    await ensureGabenStatsTable(db);
 
     const row = await db
       .prepare('SELECT total_seconds as totalSeconds, wallets_sacrificed as walletsSacrificed FROM gaben_global_stats WHERE id = ?')
       .bind('global')
       .first<{ totalSeconds: number; walletsSacrificed: number }>();
 
-    return NextResponse.json({
-      totalSeconds: row?.totalSeconds || 0,
-      walletsSacrificed: row?.walletsSacrificed || 0,
-      source: 'd1-database'
-    });
+    return NextResponse.json(
+      {
+        totalSeconds: row?.totalSeconds || 0,
+        walletsSacrificed: row?.walletsSacrificed || 0,
+        source: 'd1-database',
+      },
+      { headers: NO_CACHE_HEADERS }
+    );
   } catch (err: any) {
     console.error('D1 Gaben Stats Fetch Error:', err);
-    return NextResponse.json({ totalSeconds: 0, walletsSacrificed: 0 }, { status: 500 });
+    return NextResponse.json({ totalSeconds: 0, walletsSacrificed: 0 }, { status: 500, headers: NO_CACHE_HEADERS });
   }
 }
 
@@ -48,10 +77,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'D1 database binding unavailable' }, { status: 503 });
     }
 
-    await db
-      .prepare("INSERT OR IGNORE INTO gaben_global_stats (id, total_seconds, wallets_sacrificed) VALUES ('global', 0, 0)")
-      .run()
-      .catch(() => {});
+    await ensureGabenStatsTable(db);
 
     const updated = await db
       .prepare(`
@@ -66,13 +92,16 @@ export async function POST(request: Request) {
       .bind(safeSeconds, safeWallets)
       .first<{ totalSeconds: number; walletsSacrificed: number }>();
 
-    return NextResponse.json({
-      success: true,
-      totalSeconds: updated?.totalSeconds || 0,
-      walletsSacrificed: updated?.walletsSacrificed || 0
-    });
+    return NextResponse.json(
+      {
+        success: true,
+        totalSeconds: updated?.totalSeconds || 0,
+        walletsSacrificed: updated?.walletsSacrificed || 0,
+      },
+      { headers: NO_CACHE_HEADERS }
+    );
   } catch (err: any) {
     console.error('D1 Gaben Stats Update Error:', err);
-    return NextResponse.json({ error: err.message || 'Database error' }, { status: 500 });
+    return NextResponse.json({ error: err.message || 'Database error' }, { status: 500, headers: NO_CACHE_HEADERS });
   }
 }

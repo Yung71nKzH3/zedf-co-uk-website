@@ -38,10 +38,13 @@ const worker = {
     if (!headers.has("Strict-Transport-Security")) {
       headers.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
     }
+    if (!headers.has("X-Gaben-Status")) {
+      headers.set("X-Gaben-Status", "3-still-unconfirmed");
+    }
     if (!headers.has("Content-Security-Policy")) {
       headers.set(
         "Content-Security-Policy",
-        "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://unpkg.com https://fonts.googleapis.com; img-src 'self' data: blob: https://*.tile.openstreetmap.org https://banners.torn.com https://i.scdn.co https://*.scdn.co https://images.unsplash.com https://picsum.photos https://unpkg.com; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' wss: https://api.spotify.com https://cloudflareinsights.com; frame-src 'self' https://maps.google.com https://www.google.com; frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests"
+        "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://unpkg.com https://fonts.googleapis.com; img-src 'self' data: blob: https://*.tile.openstreetmap.org https://banners.torn.com https://i.scdn.co https://*.scdn.co https://images.unsplash.com https://picsum.photos https://unpkg.com; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' wss: https://api.spotify.com https://cloudflareinsights.com; frame-src 'self' https://maps.google.com https://www.google.com https://www.youtube-nocookie.com https://www.youtube.com; frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests"
       );
     }
 
